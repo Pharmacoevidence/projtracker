@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zanidatamab mBC HEOR Programme — Live Tracker | Pharmacoevidence</title>
+<meta name="description" content="Illustrative HEOR programme tracker — simulated data — Pharmacoevidence.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B2447'/%3E%3Ctext x='16' y='22' font-family='system-ui' font-size='15' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ============ Passphrase gate (client-side obfuscation — see README) ============ -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <img src="assets/logo.svg" alt="Pharmacoevidence" class="gate-logo" width="220" height="44">
+    <h1 class="gate-title">Zanidatamab mBC HEOR Programme</h1>
+    <p class="gate-sub">Live Programme Tracker &mdash; restricted preview</p>
+    <form id="gateForm" autocomplete="off">
+      <label class="gate-label" for="gateInput">Passphrase</label>
+      <input id="gateInput" type="password" class="gate-input" placeholder="Enter passphrase" autocomplete="current-password" autofocus>
+      <button type="submit" class="gate-btn">Enter</button>
+      <p id="gateError" class="gate-error" role="alert" hidden>Incorrect passphrase &mdash; please try again.</p>
+    </form>
+    <p class="gate-foot">Illustrative preview &middot; simulated status data &middot; Pharmacoevidence</p>
+  </div>
+</div>
+
+<!-- ============ Dashboard ============ -->
+<div id="app" class="app" hidden>
+
+  <!-- Decorative browser frame -->
+  <div class="browser-frame" aria-hidden="true">
+    <span class="bf-dot bf-red"></span><span class="bf-dot bf-yellow"></span><span class="bf-dot bf-green"></span>
+    <span class="bf-pill">pharmacoevidence.io&thinsp;/&thinsp;zani-programme&thinsp;/&thinsp;tracker</span>
+  </div>
+
+  <!-- Title bar -->
+  <header class="titlebar">
+    <div class="titlebar-left">
+      <img src="assets/logo.svg" alt="Pharmacoevidence" class="titlebar-logo" width="170" height="34">
+      <div class="titlebar-text">
+        <h1>Zanidatamab mBC HEOR Programme <span class="titlebar-dash">&mdash;</span> Live Tracker</h1>
+        <p class="titlebar-sub">HER2+ metastatic breast cancer &middot; Jazz Pharmaceuticals &middot; illustrative preview</p>
+      </div>
+    </div>
+    <div class="titlebar-right">
+      <span id="weekChip" class="chip chip-week">WEEK 14 OF 52</span>
+      <span id="updatedChip" class="chip chip-updated">Last updated &mdash;</span>
+      <label class="cycle-wrap" for="cycleSelect"><span class="cycle-label">Reporting cycle</span>
+        <select id="cycleSelect" class="cycle-select">
+          <option value="current">Current (Week 14)</option>
+          <option value="previous">Last cycle (Week 10)</option>
+        </select>
+      </label>
+      <button id="resetBtn" class="reset-btn" type="button" title="Clear filters and return to the current cycle">Reset</button>
+    </div>
+  </header>
+
+  <main class="main" id="mainContent">
+
+    <!-- 1 · Executive KPI strip -->
+    <section class="kpi-strip" id="kpiStrip" aria-label="Executive summary"></section>
+
+    <!-- 2 · Blocks + timeline -->
+    <section class="split split-top">
+      <div class="panel panel-blocks">
+        <div class="panel-head">
+          <h2>Programme by block</h2>
+          <span class="panel-hint">Click a block to drill down</span>
+        </div>
+        <div id="blockCards" class="block-cards"></div>
+      </div>
+      <div class="panel panel-gantt">
+        <div class="panel-head">
+          <h2>Programme timeline</h2>
+          <span class="panel-hint" id="ganttHint">52-week plan &middot; hover for detail</span>
+        </div>
+        <div id="ganttWrap" class="gantt-wrap"></div>
+        <div class="gantt-legend" aria-hidden="true">
+          <span class="lg-item"><span class="lg-bar"></span>Planned window</span>
+          <span class="lg-item"><span class="lg-fill"></span>Progress</span>
+          <span class="lg-item"><span class="lg-diamond"></span>Milestone &mdash; delivered</span>
+          <span class="lg-item"><span class="lg-diamond lg-diamond-open"></span>Milestone &mdash; upcoming</span>
+          <span class="lg-item"><span class="lg-diamond lg-diamond-dep"></span>External dependency</span>
+          <span class="lg-item"><span class="lg-today"></span>Today</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · Next deliverables + risk flags -->
+    <section class="split split-mid">
+      <div class="panel">
+        <div class="panel-head"><h2>Next deliverables</h2><span class="panel-hint">Coming up on the plan</span></div>
+        <ul id="nextFeed" class="feed"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Risk flags</h2><span class="panel-hint">Open items needing attention</span></div>
+        <ul id="riskFlags" class="feed feed-risks"></ul>
+      </div>
+    </section>
+
+    <!-- 4 · Detail: deliverables, risks, budget -->
+    <section class="detail" id="detailSection">
+      <div class="detail-bar">
+        <h2 class="detail-title">Detailed status</h2>
+        <div class="detail-controls">
+          <label class="filter-wrap" for="blockFilter"><span>Block</span>
+            <select id="blockFilter" class="cycle-select">
+              <option value="all">All blocks</option>
+            </select>
+          </label>
+          <button id="clearFilter" class="reset-btn reset-ghost" type="button" hidden>Clear filter &times;</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Deliverables</h2><span class="panel-hint">Click a column to sort</span></div>
+        <div class="table-scroll">
+          <table class="dtable" id="delivTable">
+            <thead><tr>
+              <th data-sort="block">Block</th>
+              <th data-sort="name">Deliverable</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="complete" class="num">% complete</th>
+              <th data-sort="dueWeek" class="num">Due</th>
+              <th data-sort="owner">Owner</th>
+            </tr></thead>
+            <tbody id="delivBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="split split-bottom">
+        <div class="panel">
+          <div class="panel-head"><h2>Risk register</h2><span class="panel-hint">Live &middot; reviewed each cycle</span></div>
+          <div class="table-scroll">
+            <table class="dtable" id="riskTable">
+              <thead><tr><th>Risk</th><th>Block</th><th>Severity</th><th>Mitigation</th><th>Status</th></tr></thead>
+              <tbody id="riskBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Budget by block</h2><span class="panel-hint" id="budgetHint">Allocated vs spent (USD, simulated)</span></div>
+          <div id="budgetBars" class="budget-bars"></div>
+          <div class="panel-head panel-head-sub"><h2>Programme burn</h2><span class="panel-hint">Planned vs actual cumulative spend</span></div>
+          <div class="burn-wrap"><canvas id="burnChart" height="190" aria-label="Planned versus actual cumulative spend"></canvas><div id="burnFallback" class="burn-fallback" hidden></div></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <em>Illustrative preview &mdash; simulated status data &mdash; Pharmacoevidence</em>
+    </footer>
+  </main>
+</div>
+
+<!-- Shared tooltip -->
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+<!-- Chart.js v4 via CDN — only used for the burn chart; the page and Gantt render without it -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+<script src="assets/data.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
